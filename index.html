@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial Cancha - Independiente</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="icon" type="image/png" href="images/CAI_escudos/diablo.png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div class="hero">
+        <h1>Historial Cancha</h1>
+        
+        <div class="contenedor-escudo-copas">
+            <img src="images/copas/suruga.png" class="copa-animada copa-izq" style="--i: 9;">
+            <img src="images/copas/interamericana.png" class="copa-animada copa-izq" style="--i: 8;">
+            <img src="images/copas/interamericana.png" class="copa-animada copa-izq" style="--i: 7;">
+            <img src="images/copas/sudamericana.png" class="copa-animada copa-izq" style="--i: 6;">
+            <img src="images/copas/supercopa.png" class="copa-animada copa-izq" style="--i: 5;">
+            <img src="images/copas/libertadores.png" class="copa-animada copa-izq" style="--i: 4;">
+            <img src="images/copas/libertadores.png" class="copa-animada copa-izq" style="--i: 3;">
+            <img src="images/copas/libertadores.png" class="copa-animada copa-izq" style="--i: 2;">
+            <img src="images/copas/intercontinental.png" class="copa-animada copa-izq" style="--i: 1;">
+
+            <img src="images/CAI_escudos/actual.png" alt="Escudo Independiente" class="escudo-hero main-escudo">
+
+            <img src="images/copas/libertadores.png" class="copa-animada copa-der" style="--i: 5;">
+            <img src="images/copas/libertadores.png" class="copa-animada copa-der" style="--i: 7;">            
+            <img src="images/copas/libertadores.png" class="copa-animada copa-der" style="--i: 6;">
+            <img src="images/copas/libertadores.png" class="copa-animada copa-der" style="--i: 8;">
+            <img src="images/copas/supercopa.png" class="copa-animada copa-der" style="--i: 4;">
+            <img src="images/copas/recopa_sudamericana.png" class="copa-animada copa-der" style="--i: 3;">
+            <img src="images/copas/interamericana.png" class="copa-animada copa-der" style="--i: 2;">
+            <img src="images/copas/sudamericana.png" class="copa-animada copa-der" style="--i: 1;">
+            <img src="images/copas/intercontinental.png" class="copa-animada copa-der" style="--i: 9;">
+        </div>
+
+        <p>Estadio Libertadores de América - Ricardo Enrique Bochini</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn activo" onclick="cambiarPestaña('historial', this)">Historial de Partidos</button>
+        <button class="tab-btn" onclick="cambiarPestaña('estadisticas', this)">Estadísticas</button>
+        <img src="images/CAI_escudos/actual.png" id="escudito-nav" class="escudo-oculto" onclick="cambiarEscudo()" title="Click para cambiar escudo">
+        
+        <button class="tab-btn" onclick="cambiarPestaña('ubicacion', this)">Ubicación</button>
+        <button class="tab-btn" onclick="cambiarPestaña('galeria', this)">Galería - Fotos</button>
+    </div>
+
+ <!-- ================= Historial  ================= -->
+
+    <div id="historial" class="seccion activa">
+        <input type="text" id="buscador" placeholder="Buscar rival o técnico">
+        
+        <div class="filtros-rapidos">
+            <button class="btn-filtro activo" onclick="filtrarRapido('todos', this)">Todos</button>
+            <div class="dropdown">
+                <button class="btn-filtro">Resultados ▾</button>
+                <div class="dropdown-content">
+                    <button onclick="filtrarRapido('victorias', this)">Victorias</button>
+                    <button onclick="filtrarRapido('empates', this)">Empates</button>
+                    <button onclick="filtrarRapido('derrotas', this)">Derrotas</button>
+                </div>
+            </div>
+            <button class="btn-filtro" onclick="filtrarRapido('clasicos', this)">Clásicos</button>
+            <button class="btn-filtro" onclick="filtrarRapido('goleadas', this)">Goleadas</button>
+            <button class="btn-filtro btn-orden-filtro" onclick="cambiarOrden(this)">Recientes ▾</button>        
+        </div>
+        
+        <p id="contador-partidos" class="texto-contador"></p>
+        <div id="lista-partidos"></div>
+    </div>
+
+ <!-- ================= Estadísticas  ================= -->
+
+    <div id="estadisticas" class="seccion">
+        <div class="kpi-fila">
+            <div class="kpi-tarjeta-glass">
+                <h4>Goles Vistos</h4>
+                <p id="kpi-goles">0</p>
+            </div>
+            <div class="kpi-tarjeta-glass">
+                <h4>Efectividad Global</h4>
+                <p id="kpi-efectividad">0%</p>
+            </div>
+            <div class="kpi-tarjeta-glass kpi-tarjeta-interactiva" onclick="mostrarModalRacha('positiva')">
+                <h4>Mejor Racha (Invicto)</h4>
+                <p id="kpi-racha-pos">0 <span style="font-size: 14px; font-weight: normal; color: #aaa;">partidos</span></p>
+            </div>
+            <div class="kpi-tarjeta-glass kpi-tarjeta-interactiva" onclick="mostrarModalRacha('negativa')">
+                <h4>Peor Racha (Sin ganar)</h4>
+                <p id="kpi-racha-neg">0 <span style="font-size: 14px; font-weight: normal; color: #aaa;">partidos</span></p>
+            </div>
+        </div>
+
+        <div class="grid-estadisticas">
+            <div class="card-grafico-glass">
+                <h3>Partidos vistos: 0</h3>
+                <canvas id="graficoResultados"></canvas>
+            </div>
+
+            <div class="card-grafico-glass" style="position: relative;">
+                <button class="btn-toggle-grafico" onclick="alternarVistaAnos()">
+                    <i class="fas fa-exchange-alt"></i> Gráfico 1
+                </button>
+                <h3 id="titulo-grafico-anos">Partidos por Año (Evolución)</h3>
+                <canvas id="graficoAnos"></canvas>
+                <canvas id="graficoAnosBarras" style="display: none;"></canvas>
+            </div>
+            
+            <div class="card-grafico-glass grafico-full-width">
+                <h3>Efectividad por Director Técnico (%)</h3>
+                <canvas id="graficoDTs"></canvas>
+            </div>
+
+            <div class="card-grafico-glass">
+                <h3>Goles a Favor (PT vs ST)</h3>
+                <canvas id="graficoDonaGoles"></canvas>
+            </div>
+
+            <div class="card-grafico-glass">
+                <h3>Momentos de los Goles (Cada 10 min)</h3>
+                <canvas id="graficoHistMinutos"></canvas>
+            </div>
+        </div>
+    </div>
+
+ <!-- ================= Ubicación  ================= -->   
+
+<div id="ubicacion" class="seccion">
+        <h2 style="text-align: center; margin-bottom: 10px;">Mis lugares para ver el partido</h2>
+        <p style="text-align: center; font-size: 15px; color: var(--texto-secundario); margin-bottom: 30px;">Tocar las tribunas para ver los partidos vistos.</p>
+        
+        <div class="mapa-estadio">
+            <div class="garganta" data-sector="Garganta 1" onclick="mostrarModalSector(this)">G1<span class="tooltip"></span></div>
+            <div class="tribuna horizontal">
+                <div class="nombre-exterior">PLATEA ERICO</div>
+                <div class="sub-sector" data-sector="Erico Alta" onclick="mostrarModalSector(this)">Alta<span class="tooltip"></span></div>
+                <div class="sub-sector" data-sector="Erico Baja" onclick="mostrarModalSector(this)">Baja<span class="tooltip"></span></div>
+            </div>
+            <div class="garganta" data-sector="Garganta 2" onclick="mostrarModalSector(this)">G2<span class="tooltip"></span></div>
+
+            <div class="tribuna vertical">
+                <div class="nombre-exterior"><span class="texto-vertical-izq">TRIBUNA PAVONI</span></div>
+                <div class="sub-sector" data-sector="Pavoni Alta" onclick="mostrarModalSector(this)"><span class="texto-vertical-izq">Alta</span><span class="tooltip"></span></div>
+                <div class="sub-sector" data-sector="Pavoni Baja" onclick="mostrarModalSector(this)"><span class="texto-vertical-izq">Baja</span><span class="tooltip"></span></div>
+            </div>
+            
+            <div class="cancha-dibujo">
+                <div class="linea-medio"></div>
+                <div class="circulo-central"></div>
+                <div class="area-izq"></div>
+                <div class="area-der"></div>
+            </div>
+            
+            <div class="tribuna vertical">
+                <div class="sub-sector" data-sector="Santoro Baja" onclick="mostrarModalSector(this)"><span class="texto-vertical-der">Baja</span><span class="tooltip"></span></div>
+                <div class="sub-sector" data-sector="Santoro Alta" onclick="mostrarModalSector(this)"><span class="texto-vertical-der">Alta</span><span class="tooltip"></span></div>
+                <div class="nombre-exterior"><span class="texto-vertical-der">TRIBUNA SANTORO</span></div>
+            </div>
+
+            <div class="garganta" data-sector="Garganta 4" onclick="mostrarModalSector(this)">G4<span class="tooltip"></span></div>
+            <div class="tribuna horizontal">
+                <div class="sub-sector" data-sector="Bochini Baja" onclick="mostrarModalSector(this)">Baja<span class="tooltip"></span></div>
+                <div class="sub-sector" data-sector="Bochini Alta" onclick="mostrarModalSector(this)">Alta<span class="tooltip"></span></div>
+                <div class="nombre-exterior">PLATEA BOCHINI</div>
+            </div>
+            <div class="garganta" data-sector="Garganta 3" onclick="mostrarModalSector(this)">G3<span class="tooltip"></span></div>
+        </div>
+    </div>
+
+ <!-- ================= Galería  ================= -->   
+
+    <div id="galeria" class="seccion">
+        <h2 style="text-align: center; margin-bottom: 30px;">Álbum de la Cancha</h2>
+        
+        <div class="grid-galeria">
+            <div class="foto-container"><img src="/images/fotos/pic01.jpg" alt="Foto" class="foto-galeria"><div class="foto-overlay"><div class="foto-texto">vs Unión<br>9 Febrero 2019</div></div></div>
+            <div class="foto-container"><img src="/images/fotos/pic03.jpg" alt="Foto" class="foto-galeria"><div class="foto-overlay"><div class="foto-texto">vs Racing<br>19 Marzo 2022</div></div></div>
+            <div class="foto-container"><img src="/images/fotos/pic02.jpg" alt="Foto" class="foto-galeria"><div class="foto-overlay"><div class="foto-texto">vs Huracan<br>7 Mayo 2022</div></div></div>
+            <div class="foto-container"><img src="/images/fotos/pic04.jpg" alt="Foto" class="foto-galeria"><div class="foto-overlay"><div class="foto-texto">vs Gimnasia<br>22 Febrero 2020</div></div></div>
+            <div class="foto-container"><img src="/images/fotos/pic05.jpg" alt="Foto" class="foto-galeria"><div class="foto-overlay"><div class="foto-texto">vs Arsenal<br>15 Febrero 2022</div></div></div>
+            <div class="foto-container"><img src="/images/fotos/pic06.jpg" alt="Foto" class="foto-galeria"><div class="foto-overlay"><div class="foto-texto">vs Aldosivi<br>9 Septiembre 2022</div></div></div>
+            <div class="foto-container"><img src="/images/fotos/pic07.jpg" alt="Foto" class="foto-galeria"><div class="foto-overlay"><div class="foto-texto">Socio n°81956<br>18 Diciembre 2021</div></div></div>
+            <div class="foto-container"><img src="/images/fotos/pic08.jpg" alt="Foto" class="foto-galeria"><div class="foto-overlay"><div class="foto-texto">Amor distinto<br>24 Febrero 2024</div></div></div>
+            
+            <div class="foto-container" style="background: #000;">
+                <video src="/images/videos/vid01.mp4" class="video-galeria" controls preload="metadata"></video>
+                <div style="background: rgba(20,20,20,0.9); color: #ccc; padding: 10px; font-size: 14px; text-align: center; border-top: 1px solid rgba(255,255,255,0.1);">
+                    Recibimiento vs Racing - 2025
+                </div>
+            </div>
+
+            <div class="foto-container" style="background: #000;">
+                <video src="/images/videos/vid02.mp4" class="video-galeria" controls preload="metadata"></video>
+                <div style="background: rgba(20,20,20,0.9); color: #ccc; padding: 10px; font-size: 14px; text-align: center; border-top: 1px solid rgba(255,255,255,0.1);">
+                    Recibimiento vs Racing - 2025
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-racha" class="modal-overlay" onclick="cerrarModalRacha(event)">
+        <div class="modal-content-glass">
+            <button class="modal-cerrar" onclick="document.getElementById('modal-racha').classList.remove('activo')">&times;</button>
+            <h3 id="modal-titulo">Partidos de la Racha</h3>
+            <div id="modal-lista-partidos"></div>
+        </div>
+    </div>
+
+
+ <!-- ================= Vitrina  ================= -->   
+    <div id="btn-vitrina" class="btn-vitrina-flotante" onclick="abrirVitrina()" title="Clic para abrir el museo">
+        <p class="titulo-lateral-simetrico">Vitrina</p>
+        <img src="images/trofeos/lib03.png" alt="Copa Libertadores" class="img-trofeo-lateral">
+        <div class="icono-abrir-vitrina"><i class="fas fa-eye"></i></div>
+    </div>
+
+    <div id="modal-vitrina" class="modal-overlay" onclick="cerrarVitrina(event)">
+        <div class="modal-content-glass vitrina-modal">
+            <button class="modal-cerrar" onclick="document.getElementById('modal-vitrina').classList.remove('activo')">&times;</button>
+                <h2 class="titulo-vitrina">Palmarés Histórico</h2>
+                <h3 class="subtitulo-vitrina" style="color: #FFD700;">Títulos Internacionales (18)</h3>
+                <div class="grid-trofeos" id="grid-internacionales"></div>
+                <hr class="divisor-vitrina">
+                <h3 class="subtitulo-vitrina">Títulos Nacionales (27)</h3>
+                <div class="grid-trofeos" id="grid-nacionales">
+            </div>
+        </div>
+    </div>
+
+ <!-- ================= Footer  ================= -->
+
+    <footer>
+        <p>
+            <i class="fa-solid fa-staff-snake"></i> GitHub:
+            <a href="https://github.com/HeL3611" target="_blank" rel="noopener noreferrer" style="color: var(--rojo-caí); text-decoration: none; font-weight: bold;">
+                @HeL3611
+            </a>
+            | Hernán Ezequiel Lucero | Historial Cancha CAI
+            <i class="fa-solid fa-staff-snake"></i>
+        </p>
+    </footer> 
+
+ <!-- ================= Escudos  ================= -->
+ 
+    <div id="escudo-lateral" class="escudo-lateral-flotante">
+        <p id="titulo-escudo-lateral">Escudos</p>        
+        <img src="images/CAI_escudos/actual.png" id="img-escudo-lateral" alt="Escudo Histórico" onclick="cambiarEscudoLateral(1)" title="Clic para avanzar">        
+        <div class="controles-carrusel">
+            <button onclick="cambiarEscudoLateral(-1)" title="Anterior"><i class="fas fa-chevron-left"></i></button>
+            <button onclick="cambiarEscudoLateral(1)" title="Siguiente"><i class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+
+ <!-- ================= Temas  ================= -->
+
+    <button class="btn-tema-flotante" id="btn-tema" onclick="alternarTema()">
+        <i class="fas fa-sun"></i> Tema Claro
+    </button>
+
+ <!-- ================= Conexiones  ================= -->
+
+    <script src="js/partidos.js"></script> 
+    <script src="js/app.js"></script> 
+    <script src="js/historial.js"></script> 
+    <script src="js/estadisticas.js"></script>
+    <script src="js/ubicaciones.js"></script>  
+    <script src="js/galeria.js"></script> 
+</body>
+</html>
